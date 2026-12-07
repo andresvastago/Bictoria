@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Ancizar+Serif:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <style>
 /* VOICE: Vástago presenta a Bictoria — sobrio, preciso, de taller; la marca habla, el estudio enmarca.
    IDEA: una ficha técnica de taller de marroquinería: etiquetas tipo ticket, costuras punteadas, planos.
@@ -260,6 +261,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--naranja);margin:0}
 .gi:hover img{transform:scale(1.02)}
 .gi span{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--cuero);font-size:14px}
 .gi span small{font:400 12px var(--mono);opacity:.7;white-space:nowrap}
+.dl-notebook{font:500 11px var(--mono);border:1px solid #321603;background:#FCFCE4;color:#321603;padding:6px 10px;border-radius:4px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.dl-notebook:hover{background:#321603;color:#FCFCE4}
+.dl-notebook:disabled{opacity:.6;cursor:wait}
 .social{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px 28px;font:500 15px var(--mono)}
 .social a{color:inherit}
 
@@ -783,7 +787,15 @@ $$('#ctabs .chip').forEach(b=>b.onclick=()=>coll(+b.dataset.c));
 const GAL=[['kraft','Papel kraft estampado','Empaque'],['caja','Caja de envío','Empaque'],['kit','Kit diario viajero','Empaque'],['patron','Patrón de marca y sello Bictr','Empaque'],['libretas','Libretas de viaje','Papelería'],['tarjetas','Tarjetas de presentación','Papelería'],['sistema','Sistema de identidad','Papelería'],['tote','Tote bag','Indumentaria'],['camisetas','Camisetas Colección Rutas','Indumentaria'],['everything','Camiseta y póster Everything rolls','Indumentaria'],['llaveros1','Llaveros grabados','Accesorios'],['llaveros2','Llaveros: icono y carro','Accesorios'],['llaveros3','Llaveros: camper y bus','Accesorios'],['victoria','Estuche gafas Victoria','Accesorios'],['historias','Historias sobre ruedas','Redes y piezas'],['vida-rueda','Una vida que rueda por el mundo inspira','Redes y piezas'],['social','Piezas para redes · @BictoriaArte','Redes y piezas'],['poster','Póster Good life rolls on wheels','Redes y piezas']];
 const CATS=['Todo','Empaque','Papelería','Indumentaria','Accesorios','Redes y piezas'];
 $('#gf').innerHTML=CATS.map((c,i)=>`<button class="chip" data-g="${c}" aria-pressed="${i===0}">${c} <small class="mono" style="opacity:.6">${c==='Todo'?GAL.length:GAL.filter(g=>g[2]===c).length}</small></button>`).join('');
-$('#gal').innerHTML=GAL.map(([k,t,c])=>`<button class="card gi" data-lb="${k}" data-cat="${c}"><img src="${IMG[k]}" alt="${esc(t)}"><span>${esc(t)}<small>${c}</small></span></button>`).join('');
+$('#gal').innerHTML=GAL.map(([k,t,c])=>{
+ if(k==='libretas'){
+  // La tarjeta de "Libretas de viaje" lleva además un botón de descarga en
+  // su barra inferior; se usa <div role=button> en vez de <button> porque
+  // un <button> no puede anidar otro <button> válidamente en HTML.
+  return `<div class="card gi" data-lb="${k}" data-cat="${c}" role="button" tabindex="0" style="cursor:pointer"><img src="${IMG[k]}" alt="${esc(t)}"><span>${esc(t)}<small>${c} <button type="button" id="btnDownloadNotebookPages" class="dl-notebook">↓ Descargar páginas (.ZIP)</button></small></span></div>`;
+ }
+ return `<button class="card gi" data-lb="${k}" data-cat="${c}"><img src="${IMG[k]}" alt="${esc(t)}"><span>${esc(t)}<small>${c}</small></span></button>`;
+}).join('');
 $$('#gf .chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g;$$('#gf .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#gal .gi').forEach(x=>x.hidden=g!=='Todo'&&x.dataset.cat!==g);say(g==='Todo'?'Mostrando todas las aplicaciones':'Filtro: '+g)});
 
 /* lightbox */
@@ -795,6 +807,50 @@ function open(k){const vis=$$('#gal .gi:not([hidden])').map(b=>b.dataset.lb);lis
 function close(){lb.classList.remove('on');body.style.overflow=''}
 function bindLb(b){b.onclick=()=>open(b.dataset.lb)}
 $$('[data-lb]').forEach(bindLb);
+
+/* descarga de páginas de libreta */
+const NOTEBOOK_DIR='../assets/00 Notebook pages/';
+const NOTEBOOK_FILES=['Paginas Agenda.ai','Paginas Agenda.pdf'];
+async function downloadNotebookPages(btn){
+ const original=btn.textContent;
+ btn.textContent='Preparando ZIP...';
+ btn.disabled=true;
+ const triggerDownload=(blob,filename)=>{
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(blob);
+  a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+ };
+ try{
+  if(NOTEBOOK_FILES.length>1){
+   const zip=new JSZip();
+   const folder=zip.folder('00 Notebook pages');
+   for(const name of NOTEBOOK_FILES){
+    const res=await fetch(encodeURI(NOTEBOOK_DIR+name));
+    if(!res.ok)throw new Error('HTTP '+res.status+' al descargar '+name);
+    folder.file(name,await res.blob());
+   }
+   triggerDownload(await zip.generateAsync({type:'blob'}),'Bictoria - 00 Notebook pages.zip');
+  }else{
+   const name=NOTEBOOK_FILES[0];
+   const res=await fetch(encodeURI(NOTEBOOK_DIR+name));
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   triggerDownload(await res.blob(),name);
+  }
+ }catch(err){
+  console.error('Error al descargar las páginas de la libreta:',err);
+  const a=document.createElement('a');
+  a.href=encodeURI(NOTEBOOK_DIR+NOTEBOOK_FILES[0]);
+  a.download=NOTEBOOK_FILES[0];
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+ }finally{
+  btn.textContent=original;
+  btn.disabled=false;
+ }
+}
+const btnNotebook=$('#btnDownloadNotebookPages');
+if(btnNotebook)btnNotebook.onclick=e=>{e.stopPropagation();downloadNotebookPages(btnNotebook)};
 $('#lbX').onclick=close;$('#lbP').onclick=()=>{cur=(cur-1+list.length)%list.length;show()};$('#lbN').onclick=()=>{cur=(cur+1)%list.length;show()};
 lbI.onclick=()=>lb.classList.toggle('zoom');
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('imgw'))close()});
