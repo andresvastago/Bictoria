@@ -1929,38 +1929,6 @@ const exportModalState = {
   format: 'png',
 };
 
-// Fuerza una descarga fresca del PDF del manual, evitando que el navegador o
-// GitHub Pages sirvan una copia antigua desde caché cuando el archivo se
-// sobrescribe con el mismo nombre.
-async function downloadBrandManual(e) {
-  e.preventDefault();
-  const url = `./assets/Bictoria%20Brand.pdf?v=${Date.now()}`;
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const blob = await res.blob();
-    const pdfBlob = blob.type === 'application/pdf' ? blob : blob.slice(0, blob.size, 'application/pdf');
-    const objectUrl = URL.createObjectURL(pdfBlob);
-    const a = document.createElement('a');
-    a.href = objectUrl;
-    a.download = 'Bictoria Brand.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
-  } catch (err) {
-    // Entorno local vía file:// u otra restricción de red: cae a la
-    // descarga directa normal del enlace.
-    console.warn('No se pudo forzar la descarga fresca del manual, usando enlace directo:', err);
-    const a = document.createElement('a');
-    a.href = './assets/Bictoria%20Brand.pdf';
-    a.download = 'Bictoria Brand.pdf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
-}
-
 function openExportModal() {
   document.getElementById('export-modal').classList.remove('is-hidden');
 }
@@ -2074,7 +2042,6 @@ async function generateLogoPack() {
 function buildResourceCenter() {
   // Blindaje: si algún ID cambió o falta en el HTML, usar encadenamiento
   // opcional evita un TypeError que detendría boot() antes del primer render.
-  document.getElementById('ctl-download-manual')?.addEventListener('click', downloadBrandManual);
   document.getElementById('ctl-open-export-modal')?.addEventListener('click', openExportModal);
   document.getElementById('export-modal-close')?.addEventListener('click', closeExportModal);
   document.getElementById('export-modal-overlay')?.addEventListener('click', closeExportModal);
