@@ -79,7 +79,6 @@ const BADGES = [
   { id: 'sellocircular', label: 'Sello Circular', file: 'badge-sello-circular.svg', mono: true },
   { id: 'sellotexto', label: 'Sello Bictr', file: 'badge-sello-texto.svg', mono: true },
   { id: 'etiqueta', label: 'Etiqueta', file: 'badge-etiqueta.svg', mono: true },
-  { id: 'propertycali', label: 'Property of Santiago de Cali', file: 'badge-property-cali.svg', fallbackFile: 'badge-property-cali.png', mono: false },
 ];
 
 // Variantes de logotipo del manual de marca. El color se aplica en tiempo real
@@ -226,29 +225,6 @@ async function loadPlainSVG(path) {
   }
 }
 
-// Igual que loadPlainSVG, pero si el archivo primario no existe (ej. un
-// badge nuevo cuyo .svg aún no fue entregado) intenta un .png de respaldo,
-// cacheando el resultado bajo la MISMA clave para que getBadgeImage lo
-// encuentre de forma transparente.
-async function loadImageWithFallback(path, fallbackPath) {
-  if (imageCache.has(path)) return imageCache.get(path);
-  try {
-    const img = await loadImageFromURL(`./assets/${path}`);
-    imageCache.set(path, img);
-    return img;
-  } catch (err) {
-    try {
-      const img = await loadImageFromURL(`./assets/${fallbackPath}`);
-      imageCache.set(path, img);
-      return img;
-    } catch (err2) {
-      console.warn(`No se pudo cargar "${path}" ni su respaldo "${fallbackPath}":`, err2);
-      imageCache.set(path, null);
-      return null;
-    }
-  }
-}
-
 async function loadMonoSVG(path, hexColor) {
   const key = `${path}|${hexColor}`;
   if (imageCache.has(key)) return imageCache.get(key);
@@ -308,7 +284,6 @@ async function preloadAllAssets() {
   ];
   for (const b of BADGES) {
     if (b.mono) jobs.push(loadMonoSVG(b.file, COLORS.espresso));
-    else if (b.fallbackFile) jobs.push(loadImageWithFallback(b.file, b.fallbackFile));
     else jobs.push(loadPlainSVG(b.file));
   }
   await Promise.all(jobs);
@@ -1928,12 +1903,6 @@ function buildBadgeGrid() {
     img.src = `./assets/${b.file}`;
     img.alt = b.label;
     img.loading = 'lazy';
-    if (b.fallbackFile) {
-      img.addEventListener('error', function onImgError() {
-        img.removeEventListener('error', onImgError);
-        img.src = `./assets/${b.fallbackFile}`;
-      });
-    }
     const span = document.createElement('span');
     span.textContent = b.label;
     item.appendChild(img);
