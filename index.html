@@ -51,12 +51,12 @@
     </section>
 
     <section class="group">
-      <h2>3 · Fotografía</h2>
+      <h2>3 · Fotografía o Video</h2>
       <label class="file-drop" id="photo-drop">
-        <input type="file" id="ctl-photo" accept="image/*">
-        <span id="photo-drop-label">Subir fotografía…</span>
+        <input type="file" id="ctl-photo" accept="image/*,video/mp4,video/quicktime,video/webm">
+        <span id="photo-drop-label">Subir fotografía o video (máx. 20s)…</span>
       </label>
-      <button type="button" class="btn-ghost small" id="ctl-photo-remove">Quitar fotografía</button>
+      <button type="button" class="btn-ghost small" id="ctl-photo-remove">Quitar medio</button>
 
       <div class="field">
         <label>Zoom <output id="out-zoom">100%</output></label>
@@ -69,6 +69,11 @@
       <div class="field">
         <label>Posición vertical <output id="out-offy">0</output></label>
         <input type="range" id="ctl-offy" min="-100" max="100" value="0" step="1">
+      </div>
+
+      <div class="field field-inline is-hidden" id="field-video-controls">
+        <label>Reproducción <output id="out-video-duration">0.0s / 20s max</output></label>
+        <button type="button" class="toggle-onoff is-on" id="ctl-video-toggle">Pausar</button>
       </div>
 
       <label class="checkbox" id="field-show-photo-b">

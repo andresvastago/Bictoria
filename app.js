@@ -150,6 +150,8 @@ const state = {
   format: 'square',
   template: 'A',
   photo: { img: null, zoom: 100, offsetX: 0, offsetY: 0, showInB: false },
+  mediaType: null, // null | 'image' | 'video'
+  uploadedVideo: null, // HTMLVideoElement cuando mediaType === 'video'
   texts: {
     title: 'CAMISETA',
     subtitle: 'COLECCIÓN RUTAS',
@@ -366,15 +368,29 @@ function roundRectBottomOnly(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawPhotoCover(ctx, img, dx, dy, dw, dh, zoomPercent, offsetXPercent, offsetYPercent, placeholderBg = COLORS.amarilloPalido) {
+// Devuelve el medio actualmente cargado (imagen o video), o null si no hay
+// ninguno. Unifica el acceso para que las plantillas no necesiten saber
+// cuál de los dos está activo.
+function getCurrentMedia() {
+  if (state.mediaType === 'video' && state.uploadedVideo) return state.uploadedVideo;
+  if (state.mediaType === 'image' && state.photo.img) return state.photo.img;
+  return null;
+}
+
+// Encuadre "cover" unificado: funciona idéntico para HTMLImageElement
+// (naturalWidth/naturalHeight) y HTMLVideoElement (videoWidth/videoHeight),
+// preservando siempre la máxima nitidez nativa del medio.
+function drawMediaCover(ctx, media, dx, dy, dw, dh, zoomPercent, offsetXPercent, offsetYPercent, placeholderBg = COLORS.amarilloPalido) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(dx, dy, dw, dh);
   ctx.clip();
 
-  if (img) {
-    const iw = img.naturalWidth || img.width;
-    const ih = img.naturalHeight || img.height;
+  if (media) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const iw = media.videoWidth || media.naturalWidth || media.width;
+    const ih = media.videoHeight || media.naturalHeight || media.height;
     const scale = Math.max(dw / iw, dh / ih) * (zoomPercent / 100);
     const drawW = iw * scale;
     const drawH = ih * scale;
@@ -384,9 +400,9 @@ function drawPhotoCover(ctx, img, dx, dy, dw, dh, zoomPercent, offsetXPercent, o
     const maxPanY = Math.max(0, (drawH - dh) / 2);
     const panX = (offsetXPercent / 100) * maxPanX;
     const panY = (offsetYPercent / 100) * maxPanY;
-    ctx.drawImage(img, baseX + panX, baseY + panY, drawW, drawH);
+    ctx.drawImage(media, baseX + panX, baseY + panY, drawW, drawH);
   } else {
-    // Placeholder while no photo is loaded yet.
+    // Placeholder while no photo/video is loaded yet.
     const placeholderInk = inkFor(placeholderBg);
     ctx.fillStyle = placeholderBg;
     ctx.fillRect(dx, dy, dw, dh);
@@ -394,7 +410,7 @@ function drawPhotoCover(ctx, img, dx, dy, dw, dh, zoomPercent, offsetXPercent, o
     ctx.font = `500 ${Math.round(dw * 0.028)}px 'DM Mono', monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SUBE UNA FOTOGRAFÍA', dx + dw / 2, dy + dh / 2);
+    ctx.fillText('SUBE UNA FOTOGRAFÍA O VIDEO', dx + dw / 2, dy + dh / 2);
   }
   ctx.restore();
 }
@@ -789,7 +805,7 @@ function renderTemplateA(ctx, W, H) {
   const fontFamilySerif = "'Ancizar Serif', Georgia, serif";
 
   // ---- Fotografía de fondo completa: cubre el 100% del lienzo ----
-  drawPhotoCover(ctx, state.photo.img, 0, 0, W, H, state.photo.zoom, state.photo.offsetX, state.photo.offsetY);
+  drawMediaCover(ctx, getCurrentMedia(), 0, 0, W, H, state.photo.zoom, state.photo.offsetX, state.photo.offsetY);
 
   // ---- Bandas inferiores: alturas y posición en px reales vía uScale, no
   // porcentaje de H — así siempre tienen altura suficiente para su tipografía.
@@ -1030,7 +1046,7 @@ function renderTemplateB(ctx, W, H) {
   ctx.fillStyle = ink;
   ctx.textAlign = 'center';
 
-  const showPhoto = state.photo.showInB && state.photo.img;
+  const showPhoto = state.photo.showInB && !!getCurrentMedia();
   const centerY = H * 0.5;
 
   if (showPhoto) {
@@ -1050,7 +1066,7 @@ function renderTemplateB(ctx, W, H) {
     ctx.lineWidth = Math.max(2, W * 0.004);
     ctx.strokeStyle = ink;
     ctx.strokeRect(frameX, frameY, frameW, frameH);
-    drawPhotoCover(ctx, state.photo.img, frameX, frameY, frameW, frameH, state.photo.zoom, state.photo.offsetX, state.photo.offsetY);
+    drawMediaCover(ctx, getCurrentMedia(), frameX, frameY, frameW, frameH, state.photo.zoom, state.photo.offsetX, state.photo.offsetY);
     ctx.strokeRect(frameX, frameY, frameW, frameH);
     ctx.restore();
   } else {
@@ -1138,7 +1154,7 @@ function renderTemplateC(ctx, W, H) {
   ctx.fillText(state.texts.secondary, pad, H - H * 0.07);
 
   // Right — photo column
-  drawPhotoCover(ctx, state.photo.img, colW, 0, W - colW, H, state.photo.zoom, state.photo.offsetX, state.photo.offsetY);
+  drawMediaCover(ctx, getCurrentMedia(), colW, 0, W - colW, H, state.photo.zoom, state.photo.offsetX, state.photo.offsetY);
 }
 
 function renderTemplateD(ctx, W, H) {
@@ -1252,7 +1268,7 @@ function renderTemplateE(ctx, W, H) {
   const fontFamilyMono = "'DM Mono', monospace";
 
   // ---- Fondo / fotografía plena ----
-  drawPhotoCover(ctx, state.photo.img, 0, 0, W, H, state.photo.zoom, state.photo.offsetX, state.photo.offsetY, state.bgColorE);
+  drawMediaCover(ctx, getCurrentMedia(), 0, 0, W, H, state.photo.zoom, state.photo.offsetX, state.photo.offsetY, state.bgColorE);
 
   // ---- Esquina superior izquierda: isotipo circular ----
   const iconSize = 88 * uScale;
@@ -1540,6 +1556,60 @@ function buildTemplateSelector() {
   });
 }
 
+/* ---------------------------------------------------------
+   Video: reproducción en vivo sobre el canvas + limpieza
+   --------------------------------------------------------- */
+
+const MAX_VIDEO_DURATION = 20; // segundos
+const MAX_VIDEO_DURATION_TOLERANCE = 20.5; // margen de validación al cargar
+
+let videoRafId = null;
+function startVideoRedrawLoop() {
+  if (videoRafId) return;
+  const step = () => {
+    if (state.mediaType !== 'video' || !state.uploadedVideo) {
+      videoRafId = null;
+      return;
+    }
+    redraw();
+    videoRafId = requestAnimationFrame(step);
+  };
+  videoRafId = requestAnimationFrame(step);
+}
+function stopVideoRedrawLoop() {
+  if (videoRafId) cancelAnimationFrame(videoRafId);
+  videoRafId = null;
+}
+
+function updateVideoControlsUI() {
+  const field = document.getElementById('field-video-controls');
+  const toggleBtn = document.getElementById('ctl-video-toggle');
+  const durationOut = document.getElementById('out-video-duration');
+  if (!field || !toggleBtn || !durationOut) return;
+
+  const video = state.uploadedVideo;
+  const active = state.mediaType === 'video' && !!video;
+  field.classList.toggle('is-hidden', !active);
+  if (!active) return;
+
+  const paused = video.paused;
+  toggleBtn.classList.toggle('is-on', !paused);
+  toggleBtn.textContent = paused ? 'Reproducir' : 'Pausar';
+  const dur = Number.isFinite(video.duration) ? video.duration : 0;
+  durationOut.textContent = `${dur.toFixed(1)}s / ${MAX_VIDEO_DURATION}s max`;
+}
+
+function cleanupVideo() {
+  stopVideoRedrawLoop();
+  if (state.uploadedVideo) {
+    state.uploadedVideo.pause();
+    if (state.uploadedVideo.src) URL.revokeObjectURL(state.uploadedVideo.src);
+    state.uploadedVideo.removeAttribute('src');
+    state.uploadedVideo.load();
+  }
+  state.uploadedVideo = null;
+}
+
 function buildPhotoControls() {
   const fileInput = document.getElementById('ctl-photo');
   const dropLabel = document.getElementById('photo-drop-label');
@@ -1548,13 +1618,54 @@ function buildPhotoControls() {
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
-    // Carga directa vía blob URL, sin pasar por FileReader/base64 ni recompresión.
+
+    if (file.type.startsWith('video/')) {
+      const url = URL.createObjectURL(file);
+      const videoEl = document.createElement('video');
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      videoEl.loop = true;
+      videoEl.preload = 'auto';
+      videoEl.crossOrigin = 'anonymous';
+
+      videoEl.addEventListener('loadedmetadata', () => {
+        if (videoEl.duration > MAX_VIDEO_DURATION_TOLERANCE) {
+          alert('El video dura más de 20 segundos. Por favor sube un clip de máximo 20 segundos.');
+          URL.revokeObjectURL(url);
+          fileInput.value = '';
+          return;
+        }
+
+        // Reemplaza cualquier medio previo (imagen o video) por este video.
+        cleanupVideo();
+        state.photo.img = null;
+        state.mediaType = 'video';
+        state.uploadedVideo = videoEl;
+        dropLabel.textContent = file.name;
+
+        videoEl.play().catch(() => {});
+        startVideoRedrawLoop();
+        updateVideoControlsUI();
+        syncExportButtonLabel();
+        scheduleRedraw();
+      }, { once: true });
+
+      videoEl.addEventListener('error', () => URL.revokeObjectURL(url));
+      videoEl.src = url;
+      return;
+    }
+
+    // Imagen: carga directa vía blob URL, sin pasar por FileReader/base64 ni recompresión.
+    cleanupVideo();
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      state.mediaType = 'image';
       state.photo.img = img;
       dropLabel.textContent = file.name;
       URL.revokeObjectURL(url);
+      updateVideoControlsUI();
+      syncExportButtonLabel();
       scheduleRedraw();
     };
     img.onerror = () => URL.revokeObjectURL(url);
@@ -1562,10 +1673,25 @@ function buildPhotoControls() {
   });
 
   removeBtn.addEventListener('click', () => {
+    cleanupVideo();
     state.photo.img = null;
+    state.mediaType = null;
     fileInput.value = '';
-    dropLabel.textContent = 'Subir fotografía…';
+    dropLabel.textContent = 'Subir fotografía o video (máx. 20s)…';
+    updateVideoControlsUI();
+    syncExportButtonLabel();
     scheduleRedraw();
+  });
+
+  document.getElementById('ctl-video-toggle').addEventListener('click', () => {
+    const video = state.uploadedVideo;
+    if (!video) return;
+    if (video.paused) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+    updateVideoControlsUI();
   });
 
   const zoom = document.getElementById('ctl-zoom');
@@ -1880,32 +2006,164 @@ function syncBadgeInspector() {
   }
 }
 
+function syncExportButtonLabel() {
+  const btn = document.getElementById('ctl-export');
+  if (!btn || btn.disabled) return;
+  btn.textContent = state.mediaType === 'video' ? 'Descargar Video (Alta Calidad)' : 'Descargar PNG en Alta Calidad';
+}
+
+function sanitizeFilePart(text) {
+  return String(text || 'Bictoria').trim().replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) || 'Bictoria';
+}
+
+function triggerDownloadFromURL(href, filename) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function exportCurrentImage() {
+  const fmt = FORMATS[state.format];
+
+  // Ocultar temporalmente la selección para que el borde guía, los
+  // manejadores y el botón ✕ nunca aparezcan en el PNG exportado.
+  const hadSelection = state.selectedBadgeUid;
+  state.selectedBadgeUid = null;
+  redraw();
+
+  const dataURL = canvas.toDataURL('image/png', 1.0);
+
+  state.selectedBadgeUid = hadSelection;
+  redraw();
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  triggerDownloadFromURL(dataURL, `bictoria-${state.template.toLowerCase()}-${fmt.w}x${fmt.h}-${stamp}.png`);
+}
+
+// Códecs candidatos en orden de preferencia: MP4 nativo primero (mejor
+// compatibilidad universal), luego WebM con el mejor códec disponible.
+const VIDEO_EXPORT_MIME_CANDIDATES = [
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+  'video/mp4',
+  'video/webm;codecs=vp9',
+  'video/webm;codecs=vp8',
+  'video/webm',
+];
+
+function pickVideoExportMimeType() {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+  return VIDEO_EXPORT_MIME_CANDIDATES.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+}
+
+async function exportCurrentVideo(btn, hint) {
+  const video = state.uploadedVideo;
+  if (!video || typeof MediaRecorder === 'undefined') {
+    alert('Tu navegador no soporta la grabación de video en el canvas.');
+    return;
+  }
+
+  const duration = Math.min(video.duration || MAX_VIDEO_DURATION, MAX_VIDEO_DURATION);
+  const hadSelection = state.selectedBadgeUid;
+  state.selectedBadgeUid = null;
+  stopVideoRedrawLoop();
+
+  const wasPaused = video.paused;
+  btn.disabled = true;
+  btn.textContent = 'Preparando…';
+
+  try {
+    // Rebobina al inicio exacto antes de grabar la pasada completa.
+    await new Promise((resolve) => {
+      if (Math.abs(video.currentTime) < 0.01) { resolve(); return; }
+      const onSeeked = () => { video.removeEventListener('seeked', onSeeked); resolve(); };
+      video.addEventListener('seeked', onSeeked);
+      video.currentTime = 0;
+    });
+
+    video.loop = false;
+    await video.play().catch(() => {});
+
+    const stream = canvas.captureStream(30);
+
+    // Intenta conservar la pista de audio del video original, sin bloquear
+    // la exportación si el navegador restringe captureStream() en <video>.
+    try {
+      if (typeof video.captureStream === 'function') {
+        video.captureStream().getAudioTracks().forEach((track) => stream.addTrack(track));
+      }
+    } catch (err) {
+      // Audio opcional: continuar silenciosamente solo con video.
+    }
+
+    const mimeType = pickVideoExportMimeType();
+    const recorder = new MediaRecorder(stream, {
+      ...(mimeType ? { mimeType } : {}),
+      videoBitsPerSecond: 16_000_000,
+    });
+
+    const chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+
+    recorder.start();
+
+    await new Promise((resolve) => {
+      let rafId;
+      const tick = () => {
+        const pct = Math.min(100, Math.round((video.currentTime / duration) * 100));
+        btn.textContent = `Renderizando… ${pct}%`;
+        hint.textContent = `Renderizando video... ${pct}%`;
+        redraw();
+        if (video.currentTime < duration && !video.ended) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          resolve();
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+      // Respaldo: si 'timeupdate' se estanca, no dejar la grabación colgada.
+      setTimeout(() => { cancelAnimationFrame(rafId); resolve(); }, duration * 1000 + 1500);
+    });
+
+    recorder.stop();
+    await stopped;
+
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const filename = `Bictoria - ${state.template} - ${sanitizeFilePart(state.texts.title)}.${ext}`;
+    triggerDownloadFromURL(url, filename);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (err) {
+    console.error('Error exportando video:', err);
+    alert('Ocurrió un error exportando el video. Intenta de nuevo.');
+  } finally {
+    video.loop = true;
+    if (!wasPaused) video.play().catch(() => {});
+    startVideoRedrawLoop();
+    state.selectedBadgeUid = hadSelection;
+    btn.disabled = false;
+    syncExportButtonLabel();
+    hint.textContent = 'Se exporta en la resolución real del formato elegido.';
+    updateVideoControlsUI();
+  }
+}
+
 function buildExport() {
   const btn = document.getElementById('ctl-export');
   const hint = document.getElementById('export-hint');
   btn.addEventListener('click', () => {
     if (!assetsReady) return;
-    const fmt = FORMATS[state.format];
-
-    // Ocultar temporalmente la selección para que el borde guía, los
-    // manejadores y el botón ✕ nunca aparezcan en el PNG exportado.
-    const hadSelection = state.selectedBadgeUid;
-    state.selectedBadgeUid = null;
-    redraw();
-
-    const dataURL = canvas.toDataURL('image/png', 1.0);
-
-    state.selectedBadgeUid = hadSelection;
-    redraw();
-
-    const a = document.createElement('a');
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    a.href = dataURL;
-    a.download = `bictoria-${state.template.toLowerCase()}-${fmt.w}x${fmt.h}-${stamp}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    if (state.mediaType === 'video' && state.uploadedVideo) {
+      exportCurrentVideo(btn, hint);
+    } else {
+      exportCurrentImage();
+    }
   });
+  syncExportButtonLabel();
   hint.textContent = 'Se exporta en la resolución real del formato elegido.';
 }
 
