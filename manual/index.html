@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Ancizar+Serif:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 /* VOICE: Vástago presenta a Bictoria — sobrio, preciso, de taller; la marca habla, el estudio enmarca.
    IDEA: una ficha técnica de taller de marroquinería: etiquetas tipo ticket, costuras punteadas, planos.
@@ -320,7 +321,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--naranja);margin:0}
  .purpose .wrap,.anat-ui,.cols,.contrast{grid-template-columns:minmax(0,1fr)}
  .contrast .c-ctrl{border-right:0;border-bottom:1px solid var(--cuero)}
  .seals,.gal{grid-template-columns:repeat(2,minmax(0,1fr))}
- .m-grid,.m-lab{grid-template-columns:minmax(0,1fr)}
+ .m-lab{grid-template-columns:minmax(0,1fr)}
+ .m-patterns{grid-template-columns:repeat(2,minmax(0,1fr))}
  .m-ctrl{border-right:0;border-bottom:1px solid var(--cuero)}
 }
 @media (max-width:600px){
@@ -336,18 +338,24 @@ input[type=range]{width:100%;height:44px;accent-color:var(--naranja);margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* ——— 08 Muestras ——— */
-.m-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
-.m-item{padding:20px;display:grid;gap:8px;align-content:start}
-.m-item b{font-size:17px;font-weight:600}
-.m-item code{font:500 12px var(--mono);opacity:.7}
-.m-item p{font-size:14px;opacity:.85}
+.m-patterns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.m-pat-card{padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;border:1px solid var(--cuero);background:#FFFDF9;border-radius:6px;color:var(--cuero);transition:transform .2s}
+.m-pat-card:hover{transform:translateY(-3px)}
+.m-pat-card canvas{width:100%;height:140px;display:block;border-bottom:1px solid var(--cuero)}
+.m-pat-card .meta{padding:10px 14px}
+.m-pat-card .meta b{font-size:14px;font-weight:600;display:block}
+.m-pat-card .meta small{font:400 12px var(--mono);opacity:.7}
 .m-lab{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .m-ctrl{padding:20px;display:grid;gap:14px;border-right:1px solid var(--cuero);align-content:start}
 .m-ctrl label{display:grid;gap:6px;font:400 12px var(--mono)}
 .m-ctrl output{font-weight:500}
-.m-prev{min-height:280px;border-left:0;position:relative;overflow:hidden;background-repeat:repeat;background-position:center}
-.m-prev .m-ase{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:20px}
-.m-prev .m-ase span{width:64px;height:64px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+.m-ctrl select{height:40px;border:1px solid var(--cuero);border-radius:6px;background:#fff;padding:0 10px;font-size:14px;font-family:var(--ui)}
+.m-dims{display:flex;gap:10px;font:400 12px var(--mono)}
+.m-dims label{flex:1;display:grid;gap:6px}
+.m-dims input[type=number]{height:40px;border:1px solid var(--cuero);border-radius:6px;background:#fff;padding:0 10px;font-size:14px;width:100%}
+.m-upload{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--cuero);border-radius:999px;background:transparent;font:500 14px var(--ui);cursor:pointer;width:max-content}
+.m-prev{min-height:320px;border-left:0;position:relative;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+.m-prev canvas{max-width:100%;max-height:440px;box-shadow:0 4px 24px rgba(0,0,0,.14)}
 </style>
 </head>
 <body>
@@ -612,30 +620,45 @@ input[type=range]{width:100%;height:44px;accent-color:var(--naranja);margin:0}
 
 <section id="muestras" class="band b-crema" data-t="08 Muestras">
  <div class="wrap">
-  <div class="head"><div><p class="kicker">08 <em>Muestras</em></p><h2>Texturas de taller, listas para producción</h2>
-  <p class="lede">Tres soportes que acompañan al sistema fuera de la pantalla: la paleta cromática exportada como swatches de Illustrator, la retícula de página que usa cada libreta Bictoria y un patrón continuo del isotipo circular pensado para papel de envolver y empaques.</p></div></div>
+  <div class="head"><div><p class="kicker">08 <em>Muestras</em></p><h2>Laboratorio de producción: color, retícula y papel de envolver</h2>
+  <p class="lede">Las doce muestras oficiales del archivo maestro de Illustrator — ocho colores y cuatro motivos — listas para tocar, combinar y exportar a una hoja o página con su medida real en centímetros.</p></div></div>
 
-  <div class="m-grid">
-   <div class="card m-item"><b>Paleta Illustrator</b><code class="mono">.ase</code>
-    <p>Los ocho colores de taller y de ruta — crema, cuero, naranja y sus acentos — cargados como swatches, sin volver a medir un HEX a mano.</p></div>
-   <div class="card m-item"><b>Retículas de libreta</b><code class="mono">.ai</code>
-    <p>La grilla base de las páginas de agenda: márgenes, interlineado y caja tipográfica que usa cada libreta Bictoria.</p></div>
-   <div class="card m-item"><b>Papel de envolver</b><code class="mono">seamless</code>
-    <p>El isotipo circular en bicicleta, repetido en patrón continuo para cajas, empaques y papel de regalo.</p></div>
-  </div>
+  <h3 style="margin:36px 0 14px">Muestras de color</h3>
+  <div class="pal" id="mColors"></div>
 
-  <div class="card m-lab">
+  <h3 style="margin:36px 0 14px">Muestras de motivo</h3>
+  <div class="m-patterns" id="mPatterns"></div>
+
+  <div class="card m-lab" style="margin-top:28px">
    <div class="m-ctrl">
     <label>Soporte<div class="chips" id="mSupport" role="group" aria-label="Tipo de soporte"></div></label>
-    <label>Escala del patrón · <output id="mScaleOut">100%</output><input type="range" id="mScale" min="50" max="180" value="100"></label>
+
+    <div id="mCtrlWrap">
+     <label>Elementos del mosaico<div class="chips" id="mElements" role="group" aria-label="Elementos activos"></div></label>
+     <label>Separación del mosaico · <output id="mGapOut">40%</output><input type="range" id="mGap" min="10" max="120" value="40"></label>
+     <label>Escala del motivo · <output id="mScaleOut">100%</output><input type="range" id="mScale" min="30" max="200" value="100"></label>
+     <label>Tamaño de la hoja<select id="mWrapPreset"></select></label>
+     <div class="m-dims"><label>Ancho (cm)<input type="number" id="mWrapW" min="5" max="200" step="0.1" value="20"></label><label>Alto (cm)<input type="number" id="mWrapH" min="5" max="200" step="0.1" value="20"></label></div>
+    </div>
+
+    <div id="mCtrlPage" style="display:none">
+     <label>Tipo de muestra<div class="chips" id="mPageType" role="group" aria-label="Tipo de página"></div></label>
+     <label>Tamaño de página<select id="mPagePreset"></select></label>
+     <div class="m-dims"><label>Ancho (cm)<input type="number" id="mPageW" min="5" max="200" step="0.1" value="14"></label><label>Alto (cm)<input type="number" id="mPageH" min="5" max="200" step="0.1" value="21"></label></div>
+     <label>Separación de la retícula · <output id="mGridOut">5 mm</output><input type="range" id="mGrid" min="4" max="10" step="0.5" value="5"></label>
+     <label class="m-upload">↑ Cargar página propia<input type="file" id="mUpload" accept="image/*,.svg" style="display:none"></label>
+     <p class="mono" id="mUploadName" style="font-size:12px;opacity:.7"></p>
+    </div>
+
     <label>Fondo<div class="t-row" style="padding:0;border:0" id="mBg"></div></label>
-    <p class="mono" style="font-size:12px;opacity:.7">Toca un color de fondo para copiar su HEX.</p>
+    <p class="mono" style="font-size:12px;opacity:.7" id="mDimsNote">20 × 20 cm · Escala del motivo: 100%</p>
    </div>
-   <div class="m-prev" id="mPrev"></div>
+   <div class="m-prev"><canvas id="mCanvas"></canvas></div>
   </div>
 
   <div class="cta-b" style="margin-top:28px">
-   <button class="btn" id="btnDownloadMuestras">↓ Descargar paquete de Muestras (.ZIP)</button>
+   <button class="btn ghost" id="btnDownloadMuestras">↓ Descargar paquete completo de Muestras (.ZIP)</button>
+   <button class="btn" id="btnDownloadMuestraPDF">↓ Descargar diseño actual en PDF (20×20 cm)</button>
   </div>
  </div>
 </section>
@@ -905,45 +928,259 @@ lbI.onclick=()=>lb.classList.toggle('zoom');
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('imgw'))close()});
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')$('#lbP').click();if(e.key==='ArrowRight')$('#lbN').click()});
 /* 08 muestras */
-const M_BG=[['Marfil Base','#FCFCE4'],['Arena','#EFE9CE'],['Kraft','#A28162'],['Naranja Bictoria','#FF812C'],['Caf\u00e9','#502408']];
-const M_SUPPORT=[['wrap','Papel de envolver'],['page','P\u00e1ginas de libreta'],['ase','Paleta Illustrator']];
-let mState={support:'wrap',bg:M_BG[0][1],scale:100};
-$('#mSupport').innerHTML=M_SUPPORT.map((s,i)=>`<button class="chip" data-s="${s[0]}" aria-pressed="${i===0}">${s[1]}</button>`).join('');
-$('#mBg').innerHTML=M_BG.map((b,i)=>`<button class="sw" data-b="${b[1]}" style="background:${b[1]}" aria-label="Fondo ${b[0]}" aria-pressed="${i===0}"></button>`).join('');
-const mScale=$('#mScale'),mScaleOut=$('#mScaleOut'),mPrev=$('#mPrev');
-function mRender(){
- const sc=mState.scale/100;
- mPrev.style.background=mState.bg;
- mPrev.innerHTML='';
- if(mState.support==='wrap'){
-  mPrev.style.backgroundImage="url('../assets/BictoriaAsset 18.svg')";
-  mPrev.style.backgroundSize=(60*sc)+'px';
- }else if(mState.support==='page'){
-  mPrev.style.backgroundImage=`repeating-linear-gradient(to bottom, transparent, transparent ${28*sc-1}px, rgba(62,46,23,.35) ${28*sc}px), linear-gradient(to right, transparent ${48*sc}px, rgba(62,46,23,.35) ${48*sc}px, transparent ${48*sc+1}px)`;
-  mPrev.style.backgroundSize=`100% ${28*sc}px, 100% 100%`;
- }else{
-  mPrev.style.backgroundImage='none';
-  const ase=document.createElement('div');ase.className='m-ase';
-  ase.innerHTML=ALL.map(c=>`<span style="background:${c[1]};width:${64*sc}px;height:${64*sc}px" title="${c[0]} \u00b7 ${c[1]}"></span>`).join('');
-  mPrev.appendChild(ase);
+const M_COLORS=[['Café Medio','#6F3B15'],['Naranja Bictoria','#FF812C'],['Café Profundo','#321603'],['Kraft / Tierra','#A28162'],['Arena','#EFE9CE'],['Crema Solar','#F4ED97'],['Marfil Base','#FCFCE4'],['Verde Ruta','#5F7052']];
+const M_ELEMENTS=[['circular','Isotipo Circular','BictoriaAsset 18.svg'],['vertical','Logo Vertical','BictoriaAsset 19.svg'],['horizontal','Logo Horizontal','BictoriaAsset 20.svg'],['badge','Sello 229 TRK','badge-placa.svg']];
+const M_PAGE_TYPES=[['grid','Cuadrícula'],['dots','Puntos'],['lines','Líneas'],['wrap','Papel de envolver / Guarda']];
+const M_WRAP_PRESETS=[['20x20','20 × 20 cm',20,20],['35x50','35 × 50 cm (Medio pliego)',35,50],['50x70','50 × 70 cm (Pliego estándar)',50,70],['a4','A4 (21 × 29.7 cm)',21,29.7],['custom','Personalizado',null,null]];
+const M_PAGE_PRESETS=[['libreta','Libreta Bictoria (14 × 21 cm)',14,21],['bolsillo','Bolsillo (10.5 × 14.8 cm)',10.5,14.8],['20x20','20 × 20 cm',20,20],['carta','Carta (21.6 × 27.9 cm)',21.6,27.9],['custom','Personalizado',null,null]];
+
+const mElementImages={};
+M_ELEMENTS.forEach(([key,label,file])=>{
+ const img=new Image();
+ img.onload=()=>mRenderPreview();
+ img.src='../assets/'+file;
+ mElementImages[key]=img;
+});
+
+let mState={
+ support:'wrap',
+ elements:{circular:true,vertical:false,horizontal:false,badge:false},
+ gap:40,scale:100,
+ wrapPreset:'20x20',wrapW:20,wrapH:20,
+ pageType:'grid',pagePreset:'libreta',pageW:14,pageH:21,gridMm:5,
+ bg:'#FCFCE4',
+ uploadImg:null,uploadName:''
+};
+
+/* — galería de 8 colores — */
+$('#mColors').innerHTML=M_COLORS.map(([n,h])=>`<button class="sw-card" data-hex="${h}"><span class="chip-c" style="background:${h}"><span>${h}</span></span><span class="meta"><b>${n}</b><code>${h}</code></span></button>`).join('');
+$$('#mColors .sw-card').forEach(b=>b.onclick=()=>{
+ mState.bg=b.dataset.hex;
+ $$('#mBg .sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b.dataset.hex));
+ copy(b.dataset.hex,'¡HEX copiado! '+b.dataset.hex,b.dataset.hex);
+ mRenderPreview();
+});
+
+/* — galería de 4 motivos — */
+$('#mPatterns').innerHTML=[
+ ['grid','Muestra 01','Grid'],
+ ['dots','Muestra 02','Dot Grid'],
+ ['lines','Muestra 03','Lined'],
+ ['wrap','Muestra 04','Papel de envolver oficial'],
+].map(([k,n,t])=>`<button class="m-pat-card" data-pat="${k}"><canvas width="280" height="280"></canvas><span class="meta"><b>${n}</b><small>${t}</small></span></button>`).join('');
+$$('#mPatterns .m-pat-card').forEach(b=>{
+ b.onclick=()=>{
+  const k=b.dataset.pat;
+  if(k==='wrap'){mState.support='wrap'}
+  else{mState.support='page';mState.pageType=k}
+  mSyncSupportUI();mRenderPreview();
+ };
+});
+
+/* — chips: soporte — */
+$('#mSupport').innerHTML=[['wrap','Papel de envolver'],['page','Páginas de libreta'],['ase','Paleta Illustrator']]
+ .map(([k,l],i)=>`<button class="chip" data-s="${k}" aria-pressed="${k===mState.support}">${l}</button>`).join('');
+$$('#mSupport .chip').forEach(b=>b.onclick=()=>{
+ mState.support=b.dataset.s;
+ $$('#mSupport .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ mSyncSupportUI();mRenderPreview();
+});
+
+/* — chips: elementos del mosaico (multi-toggle) — */
+$('#mElements').innerHTML=M_ELEMENTS.map(([k,l])=>`<button class="chip" data-e="${k}" aria-pressed="${mState.elements[k]}">${l}</button>`).join('');
+$$('#mElements .chip').forEach(b=>b.onclick=()=>{
+ const k=b.dataset.e;
+ const activeCount=Object.values(mState.elements).filter(Boolean).length;
+ if(mState.elements[k]&&activeCount===1)return; // al menos un elemento activo
+ mState.elements[k]=!mState.elements[k];
+ b.setAttribute('aria-pressed',mState.elements[k]);
+ mRenderPreview();
+});
+
+/* — chips: tipo de página — */
+$('#mPageType').innerHTML=M_PAGE_TYPES.map(([k,l])=>`<button class="chip" data-p="${k}" aria-pressed="${k===mState.pageType}">${l}</button>`).join('');
+$$('#mPageType .chip').forEach(b=>b.onclick=()=>{
+ mState.pageType=b.dataset.p;
+ $$('#mPageType .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ mRenderPreview();
+});
+
+/* — sliders — */
+const mGap=$('#mGap'),mGapOut=$('#mGapOut'),mScale=$('#mScale'),mScaleOut=$('#mScaleOut'),mGrid=$('#mGrid'),mGridOut=$('#mGridOut');
+mGap.oninput=()=>{mState.gap=+mGap.value;mGapOut.textContent=mGap.value+'%';mRenderPreview()};
+mScale.oninput=()=>{mState.scale=+mScale.value;mScaleOut.textContent=mScale.value+'%';mRenderPreview()};
+mGrid.oninput=()=>{mState.gridMm=+mGrid.value;mGridOut.textContent=mGrid.value+' mm';mRenderPreview()};
+
+/* — presets de tamaño (hoja / página) en cm — */
+const mWrapPreset=$('#mWrapPreset'),mWrapW=$('#mWrapW'),mWrapH=$('#mWrapH');
+mWrapPreset.innerHTML=M_WRAP_PRESETS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+mWrapPreset.value=mState.wrapPreset;
+mWrapPreset.onchange=()=>{
+ mState.wrapPreset=mWrapPreset.value;
+ const p=M_WRAP_PRESETS.find(x=>x[0]===mWrapPreset.value);
+ if(p&&p[2]!=null){mState.wrapW=p[2];mState.wrapH=p[3];mWrapW.value=p[2];mWrapH.value=p[3]}
+ mRenderPreview();
+};
+[mWrapW,mWrapH].forEach(inp=>inp.oninput=()=>{
+ mState.wrapW=+mWrapW.value||20;mState.wrapH=+mWrapH.value||20;
+ mWrapPreset.value='custom';mState.wrapPreset='custom';
+ mRenderPreview();
+});
+
+const mPagePreset=$('#mPagePreset'),mPageW=$('#mPageW'),mPageH=$('#mPageH');
+mPagePreset.innerHTML=M_PAGE_PRESETS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+mPagePreset.value=mState.pagePreset;
+mPagePreset.onchange=()=>{
+ mState.pagePreset=mPagePreset.value;
+ const p=M_PAGE_PRESETS.find(x=>x[0]===mPagePreset.value);
+ if(p&&p[2]!=null){mState.pageW=p[2];mState.pageH=p[3];mPageW.value=p[2];mPageH.value=p[3]}
+ mRenderPreview();
+};
+[mPageW,mPageH].forEach(inp=>inp.oninput=()=>{
+ mState.pageW=+mPageW.value||14;mState.pageH=+mPageH.value||21;
+ mPagePreset.value='custom';mState.pagePreset='custom';
+ mRenderPreview();
+});
+
+/* — carga de página propia — */
+const mUpload=$('#mUpload'),mUploadName=$('#mUploadName');
+mUpload.onchange=()=>{
+ const f=mUpload.files[0];
+ if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{mState.uploadImg=img;mState.uploadName=f.name;mUploadName.textContent='Página cargada: '+f.name;mRenderPreview()};
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(f);
+};
+
+/* — fondo (8 colores oficiales, compacto) — */
+$('#mBg').innerHTML=M_COLORS.map(([n,h],i)=>`<button class="sw" data-b="${h}" style="background:${h}" aria-label="Fondo ${n}" aria-pressed="${h===mState.bg}"></button>`).join('');
+$$('#mBg .sw').forEach(b=>b.onclick=()=>{
+ mState.bg=b.dataset.b;
+ $$('#mBg .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ copy(b.dataset.b,'¡HEX copiado! '+b.dataset.b,b.dataset.b);
+ mRenderPreview();
+});
+
+function mSyncSupportUI(){
+ $('#mCtrlWrap').style.display=mState.support==='wrap'?'grid':'none';
+ $('#mCtrlPage').style.display=mState.support==='page'?'grid':'none';
+ const pdfBtn=$('#btnDownloadMuestraPDF');
+ if(pdfBtn)pdfBtn.style.display=mState.support==='ase'?'none':'inline-flex';
+}
+
+/* — dibujo compartido: mosaico de papel de envolver — */
+function mDrawWrap(ctx,wPx,hPx,{bg,gapPct,scalePct,elements}){
+ ctx.fillStyle=bg;ctx.fillRect(0,0,wPx,hPx);
+ const activeKeys=M_ELEMENTS.filter(([k])=>elements[k]).map(([k])=>k);
+ if(!activeKeys.length)return;
+ const cell=(wPx/6)*(scalePct/100);
+ const pitch=cell*(1+gapPct/100);
+ if(pitch<=0)return;
+ const cols=Math.ceil(wPx/pitch)+2,rows=Math.ceil(hPx/pitch)+2;
+ let n=0;
+ for(let row=-1;row<rows;row++){
+  const rowOffset=(row%2!==0)?pitch/2:0;
+  for(let col=-1;col<cols;col++){
+   const cx=col*pitch+rowOffset+pitch/2;
+   const cy=row*pitch+pitch/2;
+   const key=activeKeys[n%activeKeys.length];n++;
+   const img=mElementImages[key];
+   if(!img||!img.complete||!img.naturalWidth)continue;
+   const box=cell*0.72;
+   const ar=img.naturalWidth/img.naturalHeight;
+   let dw=box,dh=box/ar;
+   if(dh>box){dh=box;dw=box*ar}
+   ctx.drawImage(img,cx-dw/2,cy-dh/2,dw,dh);
+  }
  }
 }
-$$('#mSupport .chip').forEach(b=>b.onclick=()=>{mState.support=b.dataset.s;$$('#mSupport .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));mRender()});
-$$('#mBg .sw').forEach(b=>b.onclick=()=>{mState.bg=b.dataset.b;$$('#mBg .sw').forEach(x=>x.setAttribute('aria-pressed',x===b));copy(b.dataset.b,'\u00a1HEX copiado! '+b.dataset.b,b.dataset.b);mRender()});
-mScale.oninput=()=>{mState.scale=+mScale.value;mScaleOut.textContent=mScale.value+'%';mRender()};
-mRender();
 
+/* — dibujo compartido: retícula de página — */
+function mDrawPage(ctx,wPx,hPx,pxPerCm,{bg,type,gridMm,uploadImg}){
+ ctx.fillStyle=bg;ctx.fillRect(0,0,wPx,hPx);
+ if(uploadImg){
+  const ar=uploadImg.naturalWidth/uploadImg.naturalHeight,boxAr=wPx/hPx;
+  let dw=wPx,dh=hPx,dx=0,dy=0;
+  if(ar>boxAr){dh=hPx;dw=hPx*ar;dx=(wPx-dw)/2}else{dw=wPx;dh=wPx/ar;dy=(hPx-dh)/2}
+  ctx.drawImage(uploadImg,dx,dy,dw,dh);
+ }
+ if(type==='wrap'){
+  mDrawWrap(ctx,wPx,hPx,{bg:'transparent',gapPct:mState.gap,scalePct:mState.scale,elements:mState.elements});
+  return;
+ }
+ const spacing=(gridMm/10)*pxPerCm;
+ if(spacing<=0)return;
+ ctx.strokeStyle=uploadImg?'rgba(62,46,23,.55)':'rgba(62,46,23,.35)';
+ ctx.fillStyle=ctx.strokeStyle;
+ ctx.lineWidth=Math.max(1,pxPerCm*0.012);
+ if(type==='grid'){
+  for(let x=0;x<=wPx;x+=spacing){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,hPx);ctx.stroke()}
+  for(let y=0;y<=hPx;y+=spacing){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(wPx,y);ctx.stroke()}
+ }else if(type==='dots'){
+  const r=Math.max(1,pxPerCm*0.035);
+  for(let x=0;x<=wPx;x+=spacing)for(let y=0;y<=hPx;y+=spacing){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ }else if(type==='lines'){
+  for(let y=spacing;y<=hPx;y+=spacing){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(wPx,y);ctx.stroke()}
+ }
+}
+
+/* — render del preview en pantalla (canvas a resolución moderada) — */
+function mRenderPreview(){
+ const canvas=$('#mCanvas'),ctx=canvas.getContext('2d');
+ let wCm,hCm;
+ if(mState.support==='wrap'){wCm=mState.wrapW;hCm=mState.wrapH}
+ else if(mState.support==='page'){wCm=mState.pageW;hCm=mState.pageH}
+ else{wCm=20;hCm=20}
+ const maxPx=560,pxPerCm=maxPx/Math.max(wCm,hCm);
+ const wPx=Math.round(wCm*pxPerCm),hPx=Math.round(hCm*pxPerCm);
+ canvas.width=wPx;canvas.height=hPx;
+ if(mState.support==='wrap'){
+  mDrawWrap(ctx,wPx,hPx,{bg:mState.bg,gapPct:mState.gap,scalePct:mState.scale,elements:mState.elements});
+ }else if(mState.support==='page'){
+  mDrawPage(ctx,wPx,hPx,pxPerCm,{bg:mState.bg,type:mState.pageType,gridMm:mState.gridMm,uploadImg:mState.uploadImg});
+ }else{
+  ctx.fillStyle=mState.bg;ctx.fillRect(0,0,wPx,hPx);
+  const n=M_COLORS.length,cols=4,rows=Math.ceil(n/cols),pad=wPx*0.08,gap=wPx*0.04;
+  const sw=(wPx-pad*2-gap*(cols-1))/cols;
+  M_COLORS.forEach(([name,hex],i)=>{
+   const cx=pad+(i%cols)*(sw+gap),cy=pad+Math.floor(i/cols)*(sw+gap);
+   ctx.fillStyle=hex;ctx.fillRect(cx,cy,sw,sw);
+   ctx.strokeStyle='rgba(0,0,0,.15)';ctx.strokeRect(cx,cy,sw,sw);
+  });
+ }
+ const dimsNote=$('#mDimsNote'),pdfBtn=$('#btnDownloadMuestraPDF');
+ const extra=mState.support==='wrap'?(' · Escala del motivo: '+mState.scale+'%'):mState.support==='page'?(' · Retícula: '+mState.gridMm+' mm'):'';
+ dimsNote.textContent=wCm+' × '+hCm+' cm'+extra;
+ if(pdfBtn)pdfBtn.textContent='↓ Descargar diseño actual en PDF ('+wCm+'×'+hCm+' cm)';
+}
+
+mSyncSupportUI();
+mRenderPreview();
+
+/* — descarga del paquete completo de muestras (.ZIP) — */
 const MUESTRAS_DIR='../assets/';
+const NOTEBOOK_DIR_M='../assets/00 Notebook pages/';
 const MUESTRAS_FILES=['Swatches_Bictoria Brand.ai'];
+const NOTEBOOK_FILES_M=['Paginas Agenda.ai','Paginas Agenda.pdf'];
 async function downloadMuestras(btn){
  const original=btn.textContent;btn.textContent='Preparando ZIP...';btn.disabled=true;
  const triggerDownload=(blob,filename)=>{const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),5000)};
  try{
-  const zip=new JSZip();const folder=zip.folder('Bictoria - Muestras');
+  const zip=new JSZip();const root=zip.folder('Bictoria - Muestras');
   for(const name of MUESTRAS_FILES){
    const res=await fetch(encodeURI(MUESTRAS_DIR+name)+'?v='+Date.now(),{cache:'no-store'});
    if(!res.ok)throw new Error('HTTP '+res.status+' al descargar '+name);
-   folder.file(name,await res.blob());
+   root.file(name,await res.blob());
+  }
+  const nbFolder=root.folder('00 Notebook pages');
+  for(const name of NOTEBOOK_FILES_M){
+   const res=await fetch(encodeURI(NOTEBOOK_DIR_M+name)+'?v='+Date.now(),{cache:'no-store'});
+   if(!res.ok)throw new Error('HTTP '+res.status+' al descargar '+name);
+   nbFolder.file(name,await res.blob());
   }
   triggerDownload(await zip.generateAsync({type:'blob'}),'Bictoria - Muestras.zip');
  }catch(err){
@@ -953,6 +1190,56 @@ async function downloadMuestras(btn){
 }
 const btnMuestras=$('#btnDownloadMuestras');
 if(btnMuestras)btnMuestras.onclick=()=>downloadMuestras(btnMuestras);
+
+/* — descarga del diseño actual en PDF a medida real (cm) — */
+async function downloadMuestraPDF(btn){
+ const original=btn.textContent;btn.disabled=true;btn.textContent='Generando PDF...';
+ try{
+  let wCm,hCm;
+  if(mState.support==='wrap'){wCm=mState.wrapW;hCm=mState.wrapH}
+  else{wCm=mState.pageW;hCm=mState.pageH}
+  const dpi=300,maxPx=4500;
+  let pxPerCm=dpi/2.54;
+  let wPx=Math.round(wCm*pxPerCm),hPx=Math.round(hCm*pxPerCm);
+  if(wPx>maxPx||hPx>maxPx){
+   const f=maxPx/Math.max(wPx,hPx);
+   pxPerCm*=f;wPx=Math.round(wCm*pxPerCm);hPx=Math.round(hCm*pxPerCm);
+  }
+  const off=document.createElement('canvas');off.width=wPx;off.height=hPx;
+  const ctx=off.getContext('2d');
+  if(mState.support==='wrap'){
+   mDrawWrap(ctx,wPx,hPx,{bg:mState.bg,gapPct:mState.gap,scalePct:mState.scale,elements:mState.elements});
+  }else{
+   mDrawPage(ctx,wPx,hPx,pxPerCm,{bg:mState.bg,type:mState.pageType,gridMm:mState.gridMm,uploadImg:mState.uploadImg});
+  }
+  const doc=new window.jspdf.jsPDF({orientation:wCm>=hCm?'landscape':'portrait',unit:'cm',format:[wCm,hCm]});
+  doc.addImage(off,'PNG',0,0,wCm,hCm);
+  const supportLabel=mState.support==='wrap'?'Papel de envolver':'Páginas de libreta';
+  doc.save('Bictoria - Muestra - '+supportLabel+' - '+wCm+'x'+hCm+'cm.pdf');
+ }catch(err){
+  console.error('Error al generar el PDF de la muestra:',err);
+ }finally{btn.disabled=false;mRenderPreview()}
+}
+const btnMuestraPDF=$('#btnDownloadMuestraPDF');
+if(btnMuestraPDF)btnMuestraPDF.onclick=()=>downloadMuestraPDF(btnMuestraPDF);
+
+/* — miniaturas estáticas de las 4 muestras de motivo — */
+(function mDrawPatternThumbs(){
+ const cards=$$('#mPatterns .m-pat-card canvas');
+ const draw=()=>{
+  const [grid,dots,lines,wrap]=cards;
+  mDrawPage(grid.getContext('2d'),280,280,280/8,{bg:'#FCFCE4',type:'grid',gridMm:5,uploadImg:null});
+  mDrawPage(dots.getContext('2d'),280,280,280/8,{bg:'#FCFCE4',type:'dots',gridMm:5,uploadImg:null});
+  mDrawPage(lines.getContext('2d'),280,280,280/8,{bg:'#FCFCE4',type:'lines',gridMm:5,uploadImg:null});
+  mDrawWrap(wrap.getContext('2d'),280,280,{bg:'#EFE9CE',gapPct:35,scalePct:100,elements:{circular:true,vertical:true,horizontal:true,badge:true}});
+ };
+ draw();
+ M_ELEMENTS.forEach(([k])=>{
+  const img=mElementImages[k];
+  if(!img.complete)img.addEventListener('load',()=>draw(),{once:true});
+ });
+})();
+
 
 coll(0);
 }
