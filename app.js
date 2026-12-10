@@ -85,9 +85,9 @@ const BADGES = [
 // Variantes de logotipo del manual de marca. El color se aplica en tiempo real
 // con un tinte offscreen (ver getTintedImage), no con archivos pre-coloreados.
 const LOGO_VARIANTS = {
-  main: { label: 'Logotipo Principal (Bictoria)', kind: 'asset', file: 'logo-bictoria-horizontal.svg' },
-  circular: { label: 'Isotipo Bicicleta Circular', kind: 'circular' },
-  tab: { label: 'Pestaña Superior Bicicleta', kind: 'asset', file: 'tab-bici.svg' },
+  main: { label: 'Logotipo Horizontal (Bictoria)', kind: 'asset', file: 'BictoriaAsset 20.svg' },
+  vertical: { label: 'Logotipo Vertical (Bictoria)', kind: 'asset', file: 'BictoriaAsset 19.svg' },
+  circular: { label: 'Isotipo Bicicleta Circular', kind: 'asset', file: 'BictoriaAsset 18.svg' },
   monograma: { label: 'Monograma B', kind: 'letter', letter: 'B' },
   sello2005: { label: 'Sello Vertical 2005 / Bictoria', kind: 'asset', file: 'badge-bictr-2005.svg' },
   none: { label: 'Sin logo', kind: 'none' },
@@ -298,8 +298,9 @@ function getBadgeImage(badgeDef) {
 
 async function preloadAllAssets() {
   const jobs = [
-    loadPlainSVG('tab-bici.svg'),
-    loadPlainSVG('logo-bictoria-horizontal.svg'),
+    loadPlainSVG('BictoriaAsset 18.svg'),
+    loadPlainSVG('BictoriaAsset 19.svg'),
+    loadPlainSVG('BictoriaAsset 20.svg'),
     loadPlainSVG('icon-bici-line.svg'),
     loadPlainSVG('badge-bictr-2005.svg'),
   ];
@@ -547,15 +548,6 @@ function drawLogoVariant(ctx, variantKey, colorHex, cx, cy, maxW, maxH, align = 
     ctx.fillText(variant.letter, cx, cy);
     ctx.restore();
     return { w: maxH, h: maxH };
-  }
-
-  if (variant.kind === 'circular') {
-    const size = Math.min(maxW, maxH);
-    let x = cx;
-    if (align === 'left') x = cx + size / 2;
-    if (align === 'right') x = cx - size / 2;
-    drawCircularBikeIsotype(ctx, colorHex, x, cy, size);
-    return { w: size, h: size };
   }
 
   const img = imageCache.get(variant.file);
@@ -1922,7 +1914,7 @@ function buildExport() {
    --------------------------------------------------------- */
 
 // Variantes de marca base que se tiñen y empaquetan en el .zip.
-const EXPORT_PACK_FILES = ['logo-bictoria-dark.svg', 'tab-bici.svg', 'badge-bictr-2005.svg'];
+const EXPORT_PACK_FILES = ['BictoriaAsset 18.svg', 'BictoriaAsset 19.svg', 'BictoriaAsset 20.svg', 'badge-bictr-2005.svg'];
 
 const exportModalState = {
   color: COLORS.espresso,
